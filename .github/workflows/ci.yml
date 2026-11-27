@@ -1,0 +1,35 @@
+name: Java DSA Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Compile and run all Java DSA solutions with assertions enabled
+        run: |
+          mkdir -p build
+          count=0
+          for file in $(find . -path './build' -prune -o -name '*.java' -print | sort); do
+            cls=$(basename "$file" .java)
+            echo "=== Compiling & running $file ==="
+            rm -rf build && mkdir -p build
+            javac -d build "$file"
+            java -ea -cp build "$cls"
+            count=$((count + 1))
+          done
+          echo "Verified $count / $count Java DSA solutions successfully."
